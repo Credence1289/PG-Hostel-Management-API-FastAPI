@@ -95,8 +95,7 @@ export async function fetchMyLedger() {
   return data
 }
 
-// Shared "household diary" for a lease - every current/past roommate on the
-// lease can see all entries here, not just the ones they personally added.
+
 export async function fetchLeaseLedger(leaseId: string) {
   const { data } = await http.get<LedgerEntry[]>(`/leases/${leaseId}/ledger`)
   return data

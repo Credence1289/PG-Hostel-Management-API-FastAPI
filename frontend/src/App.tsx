@@ -18,12 +18,14 @@ import { RenterDashboardPage } from './pages/RenterDashboardPage'
 import { RenterLedgerPage } from './pages/RenterLedgerPage'
 import { RenterMyStayPage } from './pages/RenterMyStayPage'
 import { RenterProfilePage } from './pages/RenterProfilePage'
+import { AboutPage } from './pages/AboutPage'
 
 function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/explore" element={<ExplorePage />} />

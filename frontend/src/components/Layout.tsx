@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext'
 const navItems = [
   { label: 'Explore', to: '/explore' },
   { label: 'Hostels', to: '/explore' },
-  { label: 'About', to: '#about' },
+  { label: 'About', to: '/about' },
 ]
 
 const ownerNavItems = [
