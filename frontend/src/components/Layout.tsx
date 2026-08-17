@@ -2,6 +2,7 @@ import { Bell, Menu, UserCircle2, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import logo from '../assets/pg-logo.png';
 
 const navItems = [
   { label: 'Explore', to: '/explore' },
@@ -43,7 +44,11 @@ export function Layout() {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3" aria-label="StayNest home">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-600 text-lg font-bold text-white shadow-sm">S</div>
+            <img
+              src={logo}
+              alt="StayNest logo"
+              className="h-10 w-10 rounded-xl object-contain"
+            />
             <div>
               <div className="text-xl font-bold tracking-tight text-slate-900">StayNest</div>
             </div>

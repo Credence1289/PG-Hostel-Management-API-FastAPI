@@ -56,18 +56,30 @@ async def create_complaint(
     )
     active_membership = active_membership_result.scalars().first()
     if active_membership is None:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="An approved active lease is required to submit a complaint")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, 
+            detail="An approved active lease is required to submit a complaint"
+        )
 
     active_lease_result = await db.execute(select(Lease).where(Lease.id == active_membership.lease_id))
     active_lease = active_lease_result.scalar_one()
+
     room_id = payload.room_id or active_lease.room_id
+
     if payload.room_id is not None and payload.room_id != active_lease.room_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can only submit complaints for your active leased room")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, 
+            detail="You can only submit complaints for your active leased room"
+        )
 
     room_result = await db.execute(select(Room).where(Room.id == room_id))
     room = room_result.scalar_one_or_none()
+
     if room is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, 
+            detail="Room not found"
+        )
 
     membership_result = await db.execute(
         select(LeaseMember)
@@ -190,7 +202,10 @@ async def get_complaint(
     if current_user.role == "renter":
         renter = await _get_renter_for_user(db, current_user)
         if complaint.renter_id != renter.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to access this complaint")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, 
+                detail="Not authorized to access this complaint"
+            )
     else:
         owner_result = await db.execute(
             select(Owner)
@@ -198,21 +213,31 @@ async def get_complaint(
         )
         owner = owner_result.scalar_one_or_none()
         if owner is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Owner profile not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Owner profile not found"
+            )
+        
         room_result = await db.execute(
             select(Room)
             .where(Room.id == complaint.room_id)
         )
         room = room_result.scalar_one_or_none()
         if room is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, 
+                detail="Room not found"
+            )
         hostel_result = await db.execute(
             select(Hostel)
             .where(Hostel.id == room.hostel_id)
         )
         hostel = hostel_result.scalar_one_or_none()
         if hostel is None or hostel.owner_id != owner.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to access this complaint")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, 
+                detail="Not authorized to access this complaint"
+            )
 
     return ComplaintOut.model_validate(complaint)
 
@@ -231,18 +256,30 @@ async def update_complaint(
     )
     complaint = result.scalar_one_or_none()
     if complaint is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, 
+            detail="Complaint not found"
+        )
 
     updates = payload.model_dump(exclude_unset=True)
 
     if current_user.role == "renter":
         renter = await _get_renter_for_user(db, current_user)
         if complaint.renter_id != renter.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to edit this complaint")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, 
+                detail="Not authorized to edit this complaint"
+            )
         if complaint.status not in (None, "Pending"):
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only complaints that are still Pending can be edited")
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, 
+                detail="Only complaints that are still Pending can be edited"
+            )
         if "status" in updates:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Renters cannot change complaint status")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, 
+                detail="Renters cannot change complaint status"
+            )
     else:
         owner_result = await db.execute(
             select(Owner)
@@ -251,7 +288,10 @@ async def update_complaint(
         owner = owner_result.scalar_one_or_none()
 
         if owner is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Owner profile not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, 
+                detail="Owner profile not found"
+            )
 
         room_result = await db.execute(
             select(Room)
@@ -259,14 +299,21 @@ async def update_complaint(
         )
         room = room_result.scalar_one_or_none()
         if room is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, 
+                detail="Room not found"
+            )
+        
         hostel_result = await db.execute(
             select(Hostel)
             .where(Hostel.id == room.hostel_id)
          )
         hostel = hostel_result.scalar_one_or_none()
         if hostel is None or hostel.owner_id != owner.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to access this complaint")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, 
+                detail="Not authorized to access this complaint"
+            )
 
     for field, value in updates.items():
         setattr(complaint, field, value)
@@ -289,14 +336,23 @@ async def delete_complaint(
     )
     complaint = result.scalar_one_or_none()
     if complaint is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, 
+            detail="Complaint not found"
+        )
 
     if current_user.role == "renter":
         renter = await _get_renter_for_user(db, current_user)
         if complaint.renter_id != renter.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to delete this complaint")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to delete this complaint"
+            )
         if complaint.status is not None and complaint.status != "Pending":
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only complaints that are still Pending can be deleted")
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, 
+                detail="Only complaints that are still Pending can be deleted"
+            )
     else:
         owner_result = await db.execute(
             select(Owner)
@@ -304,7 +360,10 @@ async def delete_complaint(
         )
         owner = owner_result.scalar_one_or_none()
         if owner is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Owner profile not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, 
+                detail="Owner profile not found"
+            )
 
         room_result = await db.execute(
             select(Room)
@@ -312,7 +371,10 @@ async def delete_complaint(
         )
         room = room_result.scalar_one_or_none()
         if room is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, 
+                detail="Room not found"
+            )
         hostel_result = await db.execute(
             select(Hostel)
             .where(Hostel.id == room.hostel_id)

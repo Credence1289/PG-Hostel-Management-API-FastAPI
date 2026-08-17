@@ -517,7 +517,7 @@ export const AboutPage: React.FC = () => {
 
               <p className="text-slate-400 leading-relaxed mb-5">
                 This project was developed as part of an internship assignment
-                at Talking crooks pvt ltd
+                at Talking crooks Pvt. Ltd.
                 focused on building a production-style backend system for
                 managing paying-guest accommodations.
               </p>
